@@ -154,10 +154,10 @@ def test_http_audio_answer_contract_and_authorization(monkeypatch):
         monkeypatch.setattr(routes, "submit_answer", submit)
         async def stt(_): return "질문에 대한 실제 인식 결과"
         async def tts(text, voice):
-            assert text == "기존 질문 1?" and voice == "ko-KR-InJoonNeural"
+            assert text == "기존 질문 1?" and voice == "tc_66627b3a554eb156f28b97a4"
             return wav()
         monkeypatch.setattr(azure_speech, "transcribe", stt)
-        monkeypatch.setattr(routes, "synthesize", tts)
+        monkeypatch.setattr(routes, "synthesize_question", tts)
         app = FastAPI()
         app.include_router(router)
         base = f"/xreal_rehear/evc/sessions/{record.session_id}/questions/0"
@@ -165,7 +165,9 @@ def test_http_audio_answer_contract_and_authorization(monkeypatch):
                    "X-Speech-Voice": "ko-KR-InJoonNeural", "X-Audience-Id": "audience_01"}
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             assert (await client.post(base + "/speech")).status_code == 401
-            speech = await client.post(base + "/speech", headers=headers)
+            legacy = await client.post(base + "/speech", headers=headers)
+            assert legacy.status_code == 200
+            speech = await client.post(base + "/speech", headers={**headers, "X-Speech-Voice": "M01"})
             assert speech.status_code == 200 and speech.content.startswith(b"RIFF")
             assert (await client.post(base + "/answer", headers=headers, content=b"invalid")).status_code == 422
             answer = await client.post(base + "/answer", headers=headers, content=wav())

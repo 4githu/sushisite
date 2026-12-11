@@ -7,7 +7,8 @@ from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile, Re
 from pydantic import TypeAdapter, ValidationError
 from fastapi.responses import Response
 from .answer_service import submit_answer, checked_question
-from .azure_speech import synthesize, VOICES, MAX_WAV_BYTES
+from .azure_speech import MAX_WAV_BYTES
+from .typecast_question_speech import resolve_question_voice, synthesize_question
 
 from .config import EVC_UPLOAD_DIR
 from .reaction_scheduler import ReactionRequest, ReactionResponse
@@ -377,12 +378,13 @@ async def question_speech(session_id: UUID, index: int,
     try:
         async with session_store.locked_session(session_id, _required_token(x_evc_session_token)) as record:
             question = checked_question(record, index)
-            if x_speech_voice not in VOICES or not any(a.agent_id == x_audience_id for a in record.audiences):
+            voice_id = resolve_question_voice(x_speech_voice)
+            if voice_id is None or not any(a.agent_id == x_audience_id for a in record.audiences):
                 raise HTTPException(422, "Valid audience and voice profile required")
             if index != sum(bool(v.get("response")) for v in record.qa_answers.values()):
                 raise HTTPException(409, "Question is not the current turn")
             text = question.question
-        audio = await synthesize(text, x_speech_voice)
+        audio = await synthesize_question(text, voice_id)
         return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
     except Exception as exc:
         raise _http_error(exc) from exc
