@@ -4,7 +4,7 @@ from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile, Request
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from fastapi.responses import Response
 from .answer_service import submit_answer, checked_question
 from .azure_speech import synthesize, VOICES, MAX_WAV_BYTES
@@ -33,6 +33,7 @@ from .pipeline import (
 from .schema import (
     EVCUpdateResponseV2,
     SessionResponseV2,
+    AudiencePlacement,
     SmartStartOptions,
     SmartStartResponseV2,
     QuestionGenerationRequest,
@@ -81,11 +82,16 @@ async def smart_start(
     seed: int | None = Form(None),
     pre_session_pin: str | None = Form(None),
     independent_reactions: bool = Form(False),
+    audience_count: int = Form(6),
+    audience_layout: str | None = Form(None, max_length=4096),
 ):
     stored_slide: Path | None = None
     try:
         options = SmartStartOptions(
             independent_reactions=independent_reactions,
+            audience_count=audience_count,
+            audience_layout=TypeAdapter(list[AudiencePlacement]).validate_json(audience_layout)
+            if audience_layout is not None else None,
             presentation_title=presentation_title,
             topic_interest=normalize_contract_setting(topic_interest),
             prior_knowledge=normalize_contract_setting(prior_knowledge),

@@ -132,7 +132,7 @@ class SessionStore:
                 raise SessionCapacityError("maximum active EVC session count reached")
 
             seed = options.seed if options.seed is not None else secrets.randbits(31)
-            rngs = create_agent_rngs(seed)
+            rngs = create_agent_rngs(seed, options.audience_count)
             audiences = initialize_audiences(options, seed, rngs=rngs)
             raw_token = secrets.token_urlsafe(32)
             now = datetime.now(timezone.utc)

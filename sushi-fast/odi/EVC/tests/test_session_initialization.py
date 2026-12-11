@@ -26,6 +26,35 @@ def options(
     )
 
 
+@pytest.mark.parametrize("count", range(4, 11))
+def test_practice_respects_the_seat_count_and_layout(count: int) -> None:
+    slots = [
+        ("front", "left"), ("front", "right"), ("rear", "left"), ("rear", "right"),
+        ("middle", "left"), ("middle", "right"), ("extra_1", "left"), ("extra_1", "right"),
+        ("extra_2", "left"), ("extra_2", "right"),
+    ]
+    placements = [
+        {"agent_id": f"audience_{index:02d}", "row": row, "seat": seat, "has_laptop": index == 1}
+        for index, (row, seat) in enumerate(slots[:count], 1)
+    ]
+
+    async def scenario() -> None:
+        configured = SmartStartOptions(
+            presentation_title="Practice", audience_count=count, audience_layout=placements,
+            topic_interest=0.75, prior_knowledge=0.25, seed=1234,
+        )
+        started = await create_pipeline_session(configured)
+        restored = await read_pipeline_session(started.session_id, started.session_token)
+        for response in (started, restored):
+            assert [(actor.profile.row, actor.profile.seat) for actor in response.audiences] == slots[:count]
+            assert [actor.agent_id for actor in response.audiences] == [item["agent_id"] for item in placements]
+            assert sum(actor.profile.has_laptop for actor in response.audiences) == 1
+            assert sum(actor.profile.topic_interest for actor in response.audiences) / count == pytest.approx(0.75)
+            assert sum(actor.profile.prior_knowledge for actor in response.audiences) / count == pytest.approx(0.25)
+
+    asyncio.run(scenario())
+
+
 def test_six_agent_initialization_is_seed_reproducible() -> None:
     first = initialize_audiences(options(), 1234)
     second = initialize_audiences(options(), 1234)

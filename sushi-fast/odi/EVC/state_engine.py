@@ -23,6 +23,10 @@ AUDIENCE_LAYOUT = (
     ("audience_04", "middle", "right"),
     ("audience_05", "rear", "left"),
     ("audience_06", "rear", "right"),
+    ("audience_07", "extra_1", "left"),
+    ("audience_08", "extra_1", "right"),
+    ("audience_09", "extra_2", "left"),
+    ("audience_10", "extra_2", "right"),
 )
 
 
@@ -31,15 +35,17 @@ def derive_agent_seed(session_seed: int, agent_id: str) -> int:
     return int.from_bytes(digest[:8], byteorder="big", signed=False)
 
 
-def create_agent_rngs(session_seed: int) -> dict[str, random.Random]:
+def create_agent_rngs(session_seed: int, count: int = 6) -> dict[str, random.Random]:
     return {
         agent_id: random.Random(derive_agent_seed(session_seed, agent_id))
-        for agent_id, _, _ in AUDIENCE_LAYOUT
+        for agent_id, _, _ in AUDIENCE_LAYOUT[:count]
     }
 
 
-def choose_laptop_agents(session_seed: int) -> set[str]:
+def choose_laptop_agents(session_seed: int, count: int = 6) -> set[str]:
     session_rng = random.Random(session_seed)
+    if count != 6:
+        return set(session_rng.sample([agent for agent, _, _ in AUDIENCE_LAYOUT[:count]], round(count * 0.4)))
     return {
         session_rng.choice([f"audience_{index:02d}" for index in range(1, 5)]),
         session_rng.choice(["audience_05", "audience_06"]),
@@ -51,17 +57,27 @@ def initialize_audiences(
     seed: int,
     rngs: dict[str, random.Random] | None = None,
 ) -> list[AudienceRuntimeState]:
-    agent_rngs = rngs if rngs is not None else create_agent_rngs(seed)
-    expected_ids = {agent_id for agent_id, _, _ in AUDIENCE_LAYOUT}
+    count = options.audience_count
+    layout = AUDIENCE_LAYOUT[:count]
+    agent_rngs = rngs if rngs is not None else create_agent_rngs(seed, count)
+    expected_ids = {agent_id for agent_id, _, _ in layout}
     if set(agent_rngs) != expected_ids:
-        raise ValueError("agent RNG map must contain exactly audience_01 through audience_06")
+        raise ValueError(f"agent RNG map must contain exactly audience_01 through audience_{count:02d}")
 
-    laptop_agents = choose_laptop_agents(seed)
-    interests = distribute_population_trait(options.topic_interest, seed, "topic_interest")
-    knowledge = distribute_population_trait(options.prior_knowledge, seed, "prior_knowledge")
+    placements = options.audience_layout
+    if placements is None:
+        laptop_agents = choose_laptop_agents(seed, count)
+    else:
+        if (len(placements) != count or {item.agent_id for item in placements} != expected_ids
+                or len({(item.row, item.seat) for item in placements}) != count):
+            raise ValueError("audience_layout must assign each listener to one distinct room seat")
+        layout = [(item.agent_id, item.row, item.seat) for item in sorted(placements, key=lambda item: item.agent_id)]
+        laptop_agents = {item.agent_id for item in placements if item.has_laptop}
+    interests = distribute_population_trait(options.topic_interest, seed, "topic_interest", count)
+    knowledge = distribute_population_trait(options.prior_knowledge, seed, "prior_knowledge", count)
     audiences: list[AudienceRuntimeState] = []
 
-    for index, (agent_id, row, seat) in enumerate(AUDIENCE_LAYOUT):
+    for index, (agent_id, row, seat) in enumerate(layout):
         rng = agent_rngs[agent_id]
         # Preserve the independent behavioral-trait RNG sequence for an existing seed.
         rng.uniform(-0.05, 0.05)
@@ -103,10 +119,10 @@ def initialize_audiences(
     return audiences
 
 
-def distribute_population_trait(mean: float, seed: int, trait: str) -> list[float]:
-    """Six bounded, distinct traits whose mean is exactly the web setting (within FP precision).
+def distribute_population_trait(mean: float, seed: int, trait: str, count: int = 6) -> list[float]:
+    """Bounded traits whose mean is the web setting (within FP precision).
 
-    Three positive/negative pairs avoid shifting the mean through clipping. Shuffle
+    Positive/negative pairs avoid shifting the mean through clipping. Shuffle
     interest and knowledge independently so they are not tied to gender or seat order.
     The maximum spread is a tuning parameter, not an extra random EVC perturbation.
     """
@@ -114,9 +130,11 @@ def distribute_population_trait(mean: float, seed: int, trait: str) -> list[floa
         raise ValueError("population mean must be finite and within [0, 1]")
     rng = random.Random(derive_agent_seed(seed, "population:" + trait))
     spread = min(0.20, mean, 1.0 - mean)
-    values = []
-    for low, high in ((0.25, 0.45), (0.50, 0.70), (0.75, 0.95)):
-        offset = spread * rng.uniform(low, high)
+    values = [mean] if count % 2 else []
+    pair_width = 0.75 / (count // 2)
+    for index in range(count // 2):
+        low = 0.25 + index * pair_width
+        offset = spread * rng.uniform(low, low + 0.8 * pair_width)
         values.extend((mean - offset, mean + offset))
     rng.shuffle(values)
     return values
