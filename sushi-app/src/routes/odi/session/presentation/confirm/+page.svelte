@@ -5,6 +5,7 @@
 	import presenimage from "$lib/odi/assets/presentation-ready.png";
 
 	import { template, type PresentationTemplate } from "$lib/odi/stores";
+	import { normalizePresentationAudienceCount } from "$lib/odi/stores/template";
 	import { auth } from "$lib/stores/mainauth";
 	import SessionConfirmCard from "$lib/odi/components/session/SessionConfirmCard.svelte";
 	import SessionModeModal from "$lib/odi/components/session/SessionModeModal.svelte";
@@ -79,7 +80,7 @@
 	const purpose = $derived(draft?.environment.purpose || "발표 목적 없음");
 	const duration = $derived(`${draft?.environment.duration_minutes ?? 10}분`);
 	const place = $derived(draft?.environment.place || "발표 환경 없음");
-	const audienceSize = $derived(`${draft?.audience.audience_count ?? 6}명`);
+	const audienceSize = $derived(`${normalizePresentationAudienceCount(draft?.audience.audience_count ?? 6)}명`);
 	const persona = $derived(
 		`전문성 ${draft?.audience.expertise_level ?? "중간"} + 관심도 ${draft?.audience.interest_level ?? "중간"}`
 	);

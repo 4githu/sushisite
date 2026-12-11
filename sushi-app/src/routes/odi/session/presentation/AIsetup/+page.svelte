@@ -4,6 +4,7 @@
 	import { onMount } from "svelte";
 
 	import { template, type PresentationTemplate } from "$lib/odi/stores";
+	import { normalizePresentationAudienceCount } from "$lib/odi/stores/template";
 	import ProgressStepper from "$lib/odi/components/session/ProgressStepper.svelte";
 	import Button from "$lib/odi/components/common/Button.svelte";
 	import TipCard from "$lib/odi/components/session/TipCard.svelte";
@@ -79,7 +80,7 @@
 		const draft = ensurePresentationDraft();
 
 		personaType = toPersonaType(draft.audience.audience_type);
-		audienceSize = draft.audience.audience_count || 6;
+		audienceSize = normalizePresentationAudienceCount(draft.audience.audience_count);
 		expertiseLevel = toLevelNumber(draft.audience.expertise_level) || 2;
 		interestLevel = toLevelNumber(draft.audience.interest_level) || 2;
 

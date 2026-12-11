@@ -26,6 +26,15 @@ export type OdiTemplateFiles = {
 	script_content: string | null;
 };
 
+export const minPresentationAudienceCount = 4;
+export const maxPresentationAudienceCount = 10;
+
+export function normalizePresentationAudienceCount(value: number): number {
+	return Number.isInteger(value) && value > 0
+		? Math.min(maxPresentationAudienceCount, Math.max(minPresentationAudienceCount, value))
+		: 6;
+}
+
 export type PresentationTemplate = {
 	id?: string;
 	owner_id?: string;

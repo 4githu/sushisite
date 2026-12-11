@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { minPresentationAudienceCount, maxPresentationAudienceCount } from "$lib/odi/stores/template";
 	import SurfaceCard from "$lib/odi/components/common/SurfaceCard.svelte";
 
 	import SegmentedControl from "$lib/odi/components/session/SegmentedControl.svelte";
@@ -53,14 +54,13 @@
 		}
 	];
 
-	const audienceSizeTicks = [
-		{ value: 1, label: "1" },
-		{ value: 10, label: "10" },
-		{ value: 20, label: "20" },
-		{ value: 30, label: "30" },
-		{ value: 40, label: "40" },
-		{ value: 50, label: "50 +" }
-	];
+	const audienceSizeTicks = Array.from(
+		{ length: maxPresentationAudienceCount - minPresentationAudienceCount + 1 },
+		(_, index) => {
+			const value = minPresentationAudienceCount + index;
+			return { value, label: String(value) };
+		}
+	);
 
 	const levelTicks = [
 		{ value: 1, label: "낮음" },
@@ -109,15 +109,15 @@
 				</div>
 
 				<p class="helper size-helper text-caption-medium">
-					발표에 참여하는 청중의 인원 수를 설정하세요. 발표 기본 정보 시에 설정한 청중 규모가 연동됩니다.
+					청중을 4명에서 10명까지 선택할 수 있어요. 인원에 따라 VR의 테이블과 좌석 배치가 달라져요.
 				</p>
 			</div>
 
 			<div class="audience-slider">
 				<SessionSlider
 					mode="range"
-					min={1}
-					max={50}
+					min={minPresentationAudienceCount}
+					max={maxPresentationAudienceCount}
 					step={1}
 					majorTicks={audienceSizeTicks}
 					showValue

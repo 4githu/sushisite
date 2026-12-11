@@ -1,3 +1,4 @@
+import { normalizePresentationAudienceCount } from '$lib/odi/stores/template';
 import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import { onValue, ref as databaseRef, set, update } from 'firebase/database';
 import { firebaseDatabase, firebaseStorage } from '$lib/firebase/client';
@@ -132,7 +133,7 @@ export async function publishPresentationData(pinCode: string, template: Present
 		page_3: {
 			audience_expertise: template.audience.expertise_level,
 			audience_interest: template.audience.interest_level,
-			audience_scale: template.audience.audience_count,
+			audience_scale: normalizePresentationAudienceCount(template.audience.audience_count),
 			audience_type: template.audience.audience_type
 		},
 		status: 'ready'
