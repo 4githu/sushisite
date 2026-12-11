@@ -104,6 +104,7 @@
 					<polygon
 						class="average-polygon"
 						points={polygon(averageValues)}
+					/>
 				{/if}
 				{#if hasUserScores}<polygon class="user-polygon" points={polygon(radarValues)} />{/if}
 			</svg>
