@@ -696,5 +696,17 @@
   "Google로 로그인": "Continue with Google",
   "Google로 가입 / 로그인": "Continue with Google",
   "기존 계정과 연결이 필요합니다. 이메일·비밀번호로 로그인해주세요.": "Please sign in with your email and password to link your existing account.",
-  "Google 로그인을 완료하지 못했습니다. 다시 시도해주세요.": "Google sign-in failed. Please try again."
+  "Google 로그인을 완료하지 못했습니다. 다시 시도해주세요.": "Google sign-in failed. Please try again.",
+  "발표 제목 없음": "Untitled presentation",
+  "발표자료 없음": "No slides",
+  "논문 없음": "None",
+  "발표자료": "Slides",
+  "논문": "Paper",
+  "AI 청중 반응부터 결과 리포트까지\nRe:hear의 주요 기능을 경험해요.": "Explore AI audience reactions\nand your feedback report.",
+  "설정한 발표 자료 · 청중 수 적용": "Uses your slides and audience size",
+  "방금 설정한 발표 자료와 옵션으로\n실제 세션을 시작해요.": "Start practicing with your slides\nand selected settings.",
+  "발표 목적 없음": "No purpose selected",
+  "발표 환경 없음": "No venue selected",
+  "기본 환경을 저장했어요.": "Default settings saved.",
+  "저장 실패": "Could not save settings."
 }
