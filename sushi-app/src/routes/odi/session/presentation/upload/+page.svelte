@@ -153,8 +153,8 @@
 			}
 			{slideUploading}
 			{paperUploading}
-			{slideError}
-			{paperError}
+			{copy($locale, slideError)}
+			{copy($locale, paperError)}
 			onSlideSelected={handleSlideSelected}
 			onPaperSelected={handlePaperSelected}
 			onClearSlide={clearSlide}
