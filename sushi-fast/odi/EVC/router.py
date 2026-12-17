@@ -110,6 +110,7 @@ async def smart_start(
         owner_user_id = None
         template_id = None
         selected_stt_provider = normalize_provider_name(None)
+        environment = {}
         normalized_pin = pre_session_pin.strip() if pre_session_pin else None
         if normalized_pin:
             if len(normalized_pin) != 4 or not normalized_pin.isdigit():
@@ -166,6 +167,7 @@ async def smart_start(
                 template_id=template_id,
                 pre_session_pin=normalized_pin,
                 stt_provider_name=selected_stt_provider,
+                presentation_language=environment.get("language"),
             )
         except Exception:
             if normalized_pin:

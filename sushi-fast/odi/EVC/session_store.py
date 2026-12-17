@@ -71,6 +71,7 @@ class SessionRecord:
     updated_at: datetime
     last_access_monotonic: float
     step: int = 0
+    presentation_language: str | None = None
     pending_updates: int = 0
     timing_traces: OrderedDict[UUID, TimingTrace] = field(default_factory=OrderedDict)
     # Presentation evidence and reaction playback have separate clocks. The report
